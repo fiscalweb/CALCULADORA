@@ -1,0 +1,8 @@
+NOVIX CALCULADORA
+
+1. Extraia este ZIP.
+2. Envie o arquivo index.html para a pasta desejada no seu repositório GitHub.
+3. Se quiser que a calculadora seja a página inicial do repositório, coloque index.html na raiz, junto dos demais arquivos do site.
+4. Para abrir em uma subpasta chamada calculadora, envie index.html para essa subpasta; o endereço terminará em /calculadora/.
+
+Esta é uma calculadora de apoio. O módulo de tributos faz apenas estimativas com a alíquota informada e não substitui a apuração fiscal.
