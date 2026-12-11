@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17152d">
+<title>Novix Calculadora</title>
+<style>
+:root{--bg:#f4f5fb;--panel:#fff;--ink:#202039;--muted:#77788f;--purple:#7256e8;--pink:#e84c91;--line:#e8e8f1;--shadow:0 14px 40px #29205212}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#17152d,#30245c 65%,#6745b8);color:white;padding:28px 18px 64px}
+.top{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#f15b9c,#7657ed);display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 7px 20px #0003}
+.brand{font-size:23px;font-weight:800;letter-spacing:.3px}.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:2px;opacity:.72}
+.hero{max-width:1050px;margin:28px auto 0}.hero h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{margin:0;color:#ded9f5;max-width:650px}
+main{max-width:1050px;margin:-38px auto 50px;padding:0 16px}.shell{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.tabs{display:flex;gap:7px;padding:14px;overflow:auto;border-bottom:1px solid var(--line);background:#fcfcff}.tab{border:0;background:transparent;color:var(--muted);padding:11px 15px;border-radius:12px;font-weight:700;white-space:nowrap;cursor:pointer}.tab.active{background:#eeeaff;color:#5b43ce}
+.content{padding:22px}.panel{display:none}.panel.active{display:block}.intro{margin-bottom:20px}.intro h2{margin:0 0 4px;font-size:21px}.intro p{margin:0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#4d4d66}input,select{width:100%;border:1px solid #dedeea;background:#fff;border-radius:11px;padding:12px 13px;font:inherit;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7256e81c}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,var(--purple),#8c5be9);color:#fff}.secondary{background:#f0eff8;color:#5b4c9e}
+.result{margin-top:18px;padding:17px;border-radius:14px;background:#f5f2ff;border:1px solid #e6dfff;display:none}.result.show{display:block}.result .caption{font-size:12px;color:#70688e;font-weight:700}.result strong{display:block;font-size:26px;color:#513bb9;margin-top:2px}.result p{margin:6px 0 0;color:#6d6880;font-size:13px}
+.note{margin-top:18px;padding:12px 14px;border-radius:12px;background:#fff8e9;border:1px solid #f5e5bd;color:#765d26;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.content{padding:17px}.tab{padding:10px 12px}.hero{margin-top:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">N</div><div class="brand">NOVIX<small>TECNOLOGIA E SOLUÇÕES</small></div></div>
+  <div class="hero"><h1>Novix Calculadora</h1><p>Ferramentas práticas para cálculos do dia a dia, formação de preços e estimativas empresariais.</p></div>
+</header>
+<main><section class="shell">
+<nav class="tabs" aria-label="Tipos de cálculo">
+<button class="tab active" data-tab="basica">Básica</button>
+<button class="tab" data-tab="preco">Preço e lucro</button>
+<button class="tab" data-tab="desconto">Desconto</button>
+<button class="tab" data-tab="juros">Juros</button>
+<button class="tab" data-tab="tributos">Tributos</button>
+</nav>
+<div class="content">
+<section class="panel active" id="basica">
+<div class="intro"><h2>Calculadora básica</h2><p>Faça operações matemáticas simples.</p></div>
+<div class="grid">
+<div class="field"><label for="a">Primeiro número</label><input id="a" type="number" step="any" placeholder="Ex.: 150"></div>
+<div class="field"><label for="op">Operação</label><select id="op"><option value="+">Adição (+)</option><option value="-">Subtração (−)</option><option value="*">Multiplicação (×)</option><option value="/">Divisão (÷)</option></select></div>
+<div class="field full"><label for="b">Segundo número</label><input id="b" type="number" step="any" placeholder="Ex.: 25"></div>
+</div><div class="actions"><button class="btn primary" onclick="basic()">Calcular</button><button class="btn secondary" onclick="clearPanel('basica')">Limpar</button></div>
+<div class="result" id="r-basic"><span class="caption">Resultado</span><strong id="v-basic"></strong></div>
+</section>
+
+<section class="panel" id="preco">
+<div class="intro"><h2>Preço, margem e markup</h2><p>Simule o preço de venda a partir do custo e da margem desejada.</p></div>
+<div class="grid">
+<div class="field"><label for="cost">Custo do produto (R$)</label><input id="cost" type="number" min="0" step="0.01" placeholder="100,00"></div>
+<div class="field"><label for="margin">Margem de lucro desejada (%)</label><input id="margin" type="number" min="0" max="99.99" step="0.01" placeholder="30"></div>
+</div><div class="actions"><button class="btn primary" onclick="price()">Calcular preço</button><button class="btn secondary" onclick="clearPanel('preco')">Limpar</button></div>
+<div class="result" id="r-price"><span class="caption">Preço de venda sugerido</span><strong id="v-price"></strong><p id="d-price"></p></div>
+</section>
+
+<section class="panel" id="desconto">
+<div class="intro"><h2>Desconto ou acréscimo</h2><p>Veja o valor final e quanto foi descontado ou acrescentado.</p></div>
+<div class="grid">
+<div class="field"><label for="original">Valor original (R$)</label><input id="original" type="number" min="0" step="0.01" placeholder="250,00"></div>
+<div class="field"><label for="percent">Percentual (%)</label><input id="percent" type="number" min="0" step="0.01" placeholder="10"></div>
+<div class="field full"><label for="kind">Tipo</label><select id="kind"><option value="discount">Desconto</option><option value="increase">Acréscimo</option></select></div>
+</div><div class="actions"><button class="btn primary" onclick="discount()">Calcular</button><button class="btn secondary" onclick="clearPanel('desconto')">Limpar</button></div>
+<div class="result" id="r-discount"><span class="caption">Valor final</span><strong id="v-discount"></strong><p id="d-discount"></p></div>
+</section>
+
+<section class="panel" id="juros">
+<div class="intro"><h2>Juros simples</h2><p>Estimativa de juros simples sobre um valor durante determinado período.</p></div>
+<div class="grid">
+<div class="field"><label for="principal">Capital inicial (R$)</label><input id="principal" type="number" min="0" step="0.01" placeholder="1.000,00"></div>
+<div class="field"><label for="rate">Taxa de juros por período (%)</label><input id="rate" type="number" min="0" step="0.01" placeholder="2"></div>
+<div class="field full"><label for="periods">Quantidade de períodos</label><input id="periods" type="number" min="0" step="1" placeholder="6"></div>
+</div><div class="actions"><button class="btn primary" onclick="interest()">Calcular</button><button class="btn secondary" onclick="clearPanel('juros')">Limpar</button></div>
+<div class="result" id="r-interest"><span class="caption">Montante final</span><strong id="v-interest"></strong><p id="d-interest"></p></div>
+</section>
+
+<section class="panel" id="tributos">
+<div class="intro"><h2>Estimativa de tributos</h2><p>Informe uma alíquota para estimar o valor do tributo sobre uma base de cálculo.</p></div>
+<div class="grid">
+<div class="field"><label for="base">Base de cálculo (R$)</label><input id="base" type="number" min="0" step="0.01" placeholder="1.000,00"></div>
+<div class="field"><label for="tax">Alíquota (%)</label><input id="tax" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 18"></div>
+<div class="field full"><label for="taxname">Nome do tributo (opcional)</label><input id="taxname" type="text" maxlength="40" placeholder="Ex.: ICMS"></div>
+</div><div class="actions"><button class="btn primary" onclick="taxCalc()">Calcular estimativa</button><button class="btn secondary" onclick="clearPanel('tributos')">Limpar</button></div>
+<div class="result" id="r-tax"><span class="caption">Valor estimado do tributo</span><strong id="v-tax"></strong><p id="d-tax"></p></div>
+<div class="note">Atenção: esta ferramenta faz uma conta matemática simples com a alíquota informada. Não determina a tributação correta de uma operação. Regras fiscais dependem do produto, operação, regime tributário, estado, município e legislação vigente. Confira os valores com a contabilidade antes de usar em documentos ou declarações.</div>
+</section>
+</div></section></main>
+<footer>Novix Calculadora · Ferramenta gratuita de apoio · Os cálculos são feitos no seu dispositivo.</footer>
+<script>
+const money = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+const num = id => Number(document.getElementById(id).value);
+const valid = (...ids) => ids.every(id => document.getElementById(id).value.trim() !== '' && Number.isFinite(num(id)));
+function show(id){document.getElementById(id).classList.add('show')}
+function basic(){if(!valid('a','b'))return alert('Informe os dois números.');let x=num('a'),y=num('b'),o=document.getElementById('op').value;if(o==='/'&&y===0)return alert('Não é possível dividir por zero.');let z=o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:x/y;document.getElementById('v-basic').textContent=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:8}).format(z);show('r-basic')}
+function price(){if(!valid('cost','margin'))return alert('Preencha o custo e a margem.');let c=num('cost'),m=num('margin');if(c<0||m<0||m>=100)return alert('Use custo não negativo e margem entre 0 e 99,99%.');let p=c/(1-m/100);document.getElementById('v-price').textContent=money(p);document.getElementById('d-price').textContent='Lucro bruto estimado: '+money(p-c)+' · Markup sobre o custo: '+(c?((p/c-1)*100).toLocaleString('pt-BR',{maximumFractionDigits:2}):'—')+'%';show('r-price')}
+function discount(){if(!valid('original','percent'))return alert('Preencha o valor e o percentual.');let v=num('original'),p=num('percent');if(v<0||p<0||p>100000)return alert('Informe valores válidos.');let delta=v*p/100,final=v+(document.getElementById('kind').value==='discount'?-delta:delta);document.getElementById('v-discount').textContent=money(final);document.getElementById('d-discount').textContent=(document.getElementById('kind').value==='discount'?'Desconto':'Acréscimo')+': '+money(delta);show('r-discount')}
+function interest(){if(!valid('principal','rate','periods'))return alert('Preencha todos os campos.');let c=num('principal'),r=num('rate'),t=num('periods');if(c<0||r<0||t<0)return alert('Informe valores não negativos.');let j=c*r/100*t;document.getElementById('v-interest').textContent=money(c+j);document.getElementById('d-interest').textContent='Juros: '+money(j)+' · Capital inicial: '+money(c);show('r-interest')}
+function taxCalc(){if(!valid('base','tax'))return alert('Informe a base de cálculo e a alíquota.');let b=num('base'),t=num('tax');if(b<0||t<0||t>100)return alert('Use uma base não negativa e alíquota entre 0 e 100%.');let v=b*t/100,name=document.getElementById('taxname').value.trim()||'Tributo';document.getElementById('v-tax').textContent=money(v);document.getElementById('d-tax').textContent=name+' ('+t.toLocaleString('pt-BR')+'%) sobre '+money(b);show('r-tax')}
+function clearPanel(id){document.querySelectorAll('#'+id+' input').forEach(e=>e.value='');document.querySelectorAll('#'+id+' .result').forEach(e=>e.classList.remove('show'))}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(e=>e.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active')}));
+</script>
+</body></html>
